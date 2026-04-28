@@ -680,10 +680,10 @@
                 const dy = fish1.position.y - fish2.position.y;
                 const distance = Math.sqrt(dx * dx + dy * dy);
                 
-                const minDist1 = Math.max(fish1.width, fish1.height) * 0.4;
-                const minDist2 = Math.max(fish2.width, fish2.height) * 0.4;
+                const radius1 = Math.max(fish1.width, fish1.height) * 0.5;
+                const radius2 = Math.max(fish2.width, fish2.height) * 0.5;
                 
-                return distance < minDist1 + minDist2;
+                return distance < radius1 + radius2;
             }
 
             handleCollision(player, aiFish, aiIndex) {
@@ -705,10 +705,22 @@
                     const dx = player.position.x - aiFish.position.x;
                     const dy = player.position.y - aiFish.position.y;
                     const distance = Math.sqrt(dx * dx + dy * dy);
+                    
                     if (distance > 0) {
-                        const pushForce = 5;
-                        player.position.x += (dx / distance) * pushForce;
-                        player.position.y += (dy / distance) * pushForce;
+                        const totalSize = playerSize + aiSize;
+                        const basePushForce = 6;
+                        const overlap = (Math.max(player.width, player.height) * 0.5 + 
+                                         Math.max(aiFish.width, aiFish.height) * 0.5 - distance);
+                        
+                        const pushForce = basePushForce + Math.max(0, overlap) * 0.3;
+                        
+                        const playerPushRatio = aiSize / totalSize;
+                        const aiPushRatio = playerSize / totalSize;
+                        
+                        player.position.x += (dx / distance) * pushForce * playerPushRatio * 2;
+                        player.position.y += (dy / distance) * pushForce * playerPushRatio * 2;
+                        aiFish.position.x -= (dx / distance) * pushForce * aiPushRatio * 2;
+                        aiFish.position.y -= (dy / distance) * pushForce * aiPushRatio * 2;
                     }
                 }
             }
@@ -719,11 +731,23 @@
                 const distance = Math.sqrt(dx * dx + dy * dy);
                 
                 if (distance > 0) {
-                    const pushForce = 3;
-                    fish1.position.x += (dx / distance) * pushForce;
-                    fish1.position.y += (dy / distance) * pushForce;
-                    fish2.position.x -= (dx / distance) * pushForce;
-                    fish2.position.y -= (dy / distance) * pushForce;
+                    const size1 = fish1.getSize();
+                    const size2 = fish2.getSize();
+                    const totalSize = size1 + size2;
+                    
+                    const basePushForce = 5;
+                    const overlap = (Math.max(fish1.width, fish1.height) * 0.5 + 
+                                     Math.max(fish2.width, fish2.height) * 0.5 - distance);
+                    
+                    const pushForce = basePushForce + Math.max(0, overlap) * 0.3;
+                    
+                    const fish1PushRatio = size2 / totalSize;
+                    const fish2PushRatio = size1 / totalSize;
+                    
+                    fish1.position.x += (dx / distance) * pushForce * fish1PushRatio * 2;
+                    fish1.position.y += (dy / distance) * pushForce * fish1PushRatio * 2;
+                    fish2.position.x -= (dx / distance) * pushForce * fish2PushRatio * 2;
+                    fish2.position.y -= (dy / distance) * pushForce * fish2PushRatio * 2;
                 }
             }
 
